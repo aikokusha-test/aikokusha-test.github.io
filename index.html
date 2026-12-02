@@ -641,7 +641,7 @@ async function finish(){
 }
 
 const median=xs=>{if(!xs.length)return null;const v=xs.slice().sort((p,q)=>p-q),m=v.length>>1;return v.length%2?v[m]:(v[m-1]+v[m])/2};
-const fmt=v=>Number.isInteger(v)?String(v):v.toFixed(1);
+const fmt=v=>Number(v).toFixed(1);
 let cnt={left:0,right:0},av={left:null,right:null};
 const AGES=["10代以下","20代","30代","40代","50代","60代","70代以上"],MIN_N=30;let approx=false;
 function pts(side,age){const o=[];for(const r of rows){if(r.side!==side||(age&&r.age!==age))continue;const x=Number(r.score),c=Math.max(1,Number(r.n)||1);if(x>=0&&x<=100)o.push([x,c])}return o}
