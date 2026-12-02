@@ -267,20 +267,20 @@ body{font:500 18px/1.8 "Noto Serif JP","Zen Old Mincho",serif;letter-spacing:.02
     <div class="wmhead"><h3>勢力図</h3><p id="wmScore">集計中…</p></div>
     <div class="front"><i id="frontL"></i><i id="frontR"></i></div>
     <div class="hexes" id="hexes"></div>
-    <p class="wmnote">各年代を「領地」とし、中央値が高い陣営が制圧します。どちらかが3人未満の年代は「空白地帯」です。</p>
+    <p class="wmnote">各年代を「領地」とし、平均点が高い陣営が制圧します。どちらかが3人未満の年代は「空白地帯」です。</p>
   </div>
   <div class="win" id="win" aria-live="polite">
-    <div class="top"><span class="lab">中央値で</span><span class="big" id="winBig">集計中…</span><span class="diff" id="winDiff"></span></div>
+    <div class="top"><span class="lab">平均点で</span><span class="big" id="winBig">集計中…</span><span class="diff" id="winDiff"></span></div>
     <div class="split" id="split"><div class="none">集計中…</div></div>
   </div>
-  <div class="board" aria-label="陣営別の得点の中央値">
+  <div class="board" aria-label="陣営別の平均点">
     <div class="col L"><div class="nm">リベラル<small class="tag">（左翼）</small><span class="crown hide" id="cL">首位</span></div><div class="tube"><div class="fill" id="fL"></div><div class="avg" id="aL">–</div></div><div class="meta" id="mL">集計中…</div></div>
     <div class="col R"><div class="nm">保守<small class="tag">（右翼）</small><span class="crown hide" id="cR">首位</span></div><div class="tube"><div class="fill" id="fR"></div><div class="avg" id="aR">–</div></div><div class="meta" id="mR">集計中…</div></div>
   </div>
   <p class="caveat">※ 立場は参加者の自己申告です。結果は科学的な調査ではなく、あくまで参考値としてご覧ください。</p>
-  <p class="note" id="dbNote">各陣営の得点の中央値（真ん中の人の点数）で比べています。1人1回目の結果だけを集計し、各陣営30人以上そろってから、統計的に意味のある差があるときだけ勝敗を判定します。</p>
+  <p class="note" id="dbNote">各陣営の得点の平均点で比べています。1人1回目の結果だけを集計し、各陣営30人以上そろってから、統計的に意味のある差があるときだけ勝敗を判定します。</p>
 
-  <h2 class="sub">年代別の中央値</h2>
+  <h2 class="sub">年代別の平均点</h2>
   <p class="note">同じ年代どうしで比べると、年齢の違いによる影響を除いて比較できます。</p>
   <table class="agetbl"><thead><tr><th>年代</th><th>リベラル</th><th>保守</th></tr></thead><tbody id="ageBody"></tbody></table>
   <div class="cta"><a class="next" href="#test">テストを受けて参戦する</a></div>
@@ -605,16 +605,16 @@ function answer(btn){
 }
 function next(){clearInterval(tm);st.i++;if(st.i<N)renderQ();else finish()}
 
-function terr(l,r){const ln=l.reduce((a,b)=>a+b[1],0),rn=r.reduce((a,b)=>a+b[1],0);if(ln<3||rn<3)return "空白地帯";const d=medW(l)-medW(r);return Math.abs(d)<0.05?"拮抗":d>0?"リベラル制圧":"保守制圧"}
+function terr(l,r){const ln=l.reduce((a,b)=>a+b[1],0),rn=r.reduce((a,b)=>a+b[1],0);if(ln<3||rn<3)return "空白地帯";const d=meanW(l)-meanW(r);return Math.abs(d)<0.05?"拮抗":d>0?"リベラル制圧":"保守制圧"}
 function calcImpact(side,age,score){ // 記録前の戦況から、自分の1票で領地がどう動くかを計算
   const me=pts(side,age),op=pts(side==="left"?"right":"left",age),after=me.concat([[score,1]]),L=side==="left";
-  return{side,age,b:medW(me),a:medW(after),t0:L?terr(me,op):terr(op,me),t1:L?terr(after,op):terr(op,after)};
+  return{side,age,b:meanW(me),a:meanW(after),t0:L?terr(me,op):terr(op,me),t1:L?terr(after,op):terr(op,after)};
 }
 function showImpact(m,rec){
   const el=$("rImpact"),nm=m.side==="left"?"リベラル":"保守";el.className="impact "+(m.side==="left"?"L":"R");
   if(!rec){el.innerHTML=`今回は2回目以降の受験なので、領地には影響しません。<small>戦況に数えるのは1人1回目の結果だけです。</small>`;return}
   const d=m.b==null?null:m.a-m.b;
-  const mv=m.b==null?`${nm}の最初の兵として ${fmt(m.a)}点 を記録`:`${nm}の中央値 ${fmt(m.b)}点 → ${fmt(m.a)}点（${d>0?"+":d<0?"−":"±"}${fmt(Math.abs(d))}）`;
+  const mv=m.b==null?`${nm}の最初の兵として ${fmt(m.a)}点 を記録`:`${nm}の平均点 ${fmt(m.b)}点 → ${fmt(m.a)}点（${d>0?"+":d<0?"−":"±"}${fmt(Math.abs(d))}）`;
   const tt=m.t0===m.t1?`領地の状況：${m.t1}`:`領地の状況：${m.t0} → ${m.t1}`;
   el.innerHTML=`${esc(m.age)}の領地に${nm}として出陣！<span class="mv">${mv}</span><small>${tt}${m.t1==="空白地帯"?"（両陣営が3人以上になると領地が決まります）":""}</small>`;
 }
@@ -645,34 +645,32 @@ const fmt=v=>Number(v).toFixed(1);
 let cnt={left:0,right:0},av={left:null,right:null};
 const AGES=["10代以下","20代","30代","40代","50代","60代","70代以上"],MIN_N=30;let approx=false;
 function pts(side,age){const o=[];for(const r of rows){if(r.side!==side||(age&&r.age!==age))continue;const x=Number(r.score),c=Math.max(1,Number(r.n)||1);if(x>=0&&x<=100)o.push([x,c])}return o}
-function medW(p){const tot=p.reduce((a,b)=>a+b[1],0);if(!tot)return null;const v=p.slice().sort((a,b)=>a[0]-b[0]),lo=Math.floor((tot-1)/2),hi=Math.floor(tot/2);let acc=0,a=null,b=null;for(const[x,c]of v){if(a==null&&acc+c>lo)a=x;if(b==null&&acc+c>hi)b=x;acc+=c}return(a+b)/2}
+function meanW(p){const tot=p.reduce((a,b)=>a+b[1],0);if(!tot)return null;return p.reduce((a,b)=>a+b[0]*b[1],0)/tot}
 function Phi(z){const t=1/(1+.2316419*z),d=.3989423*Math.exp(-z*z/2);return 1-d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))))}
-function mwP(a,b){ // マン・ホイットニーのU検定（両側、正規近似・同順位補正）
-  const n1=a.reduce((s,x)=>s+x[1],0),n2=b.reduce((s,x)=>s+x[1],0);if(!n1||!n2)return 1;
-  const m=new Map();for(const[x,c]of a){const v=m.get(x)||[0,0];v[0]+=c;m.set(x,v)}for(const[x,c]of b){const v=m.get(x)||[0,0];v[1]+=c;m.set(x,v)}
-  let r=0,R1=0,T=0;for(const k of[...m.keys()].sort((p,q)=>p-q)){const[c1,c2]=m.get(k),t=c1+c2;R1+=c1*(r+(t+1)/2);T+=t**3-t;r+=t}
-  const N=n1+n2,U=R1-n1*(n1+1)/2,sd=Math.sqrt(n1*n2/12*((N+1)-T/(N*(N-1))));if(!sd)return 1;
-  return 2*(1-Phi(Math.abs(U-n1*n2/2)/sd));
+function tP(a,b){ // ウェルチのt検定（両側、各陣営30人以上なので正規近似）
+  const st=p=>{const n=p.reduce((s,x)=>s+x[1],0);if(n<2)return null;const m=meanW(p),v=p.reduce((s,x)=>s+x[1]*(x[0]-m)**2,0)/(n-1);return[n,m,v]};
+  const A=st(a),B=st(b);if(!A||!B)return 1;const se=Math.sqrt(A[2]/A[0]+B[2]/B[0]);if(!se)return A[1]===B[1]?1:0;
+  return 2*(1-Phi(Math.abs(A[1]-B[1])/se));
 }
 function drawBoard(){
   const P={left:pts("left"),right:pts("right")};
   for(const [k,c] of [["left","L"],["right","R"]]){
-    const p=P[k],n=p.reduce((s,x)=>s+x[1],0),v=medW(p);av[k]=v;const h=Math.min(100,Math.max(0,v||0));
+    const p=P[k],n=p.reduce((s,x)=>s+x[1],0),v=meanW(p);av[k]=v;const h=Math.min(100,Math.max(0,v||0));
     $("f"+c).style.height=h+"%";
     const el=$("a"+c);el.innerHTML=n?`${fmt(v)}<small>点</small>`:"–";
     el.style.bottom=`max(8px, calc(${h}% - 0.9em))`;
     cnt[k]=n;
-    $("m"+c).textContent=n?`中央値・受験者 ${n.toLocaleString()}人・最高 ${Math.max(...p.map(x=>x[0]))}点`:"まだ受験者がいません";
+    $("m"+c).textContent=n?`平均点・受験者 ${n.toLocaleString()}人・最高 ${Math.max(...p.map(x=>x[0]))}点`:"まだ受験者がいません";
   }
   {let cl=0,cr=0;$("hexes").innerHTML=AGES.map(ag=>{
     const l=pts("left",ag),r=pts("right",ag),ln=l.reduce((s,x)=>s+x[1],0),rn=r.reduce((s,x)=>s+x[1],0);
     if(ln<3||rn<3)return `<div class="hex E"><b>${ag}</b><span>空白地帯</span><em>${ln+rn}人</em></div>`;
-    const d=medW(l)-medW(r),c=Math.abs(d)<0.05?"T":d>0?"L":"R";if(c==="L")cl++;if(c==="R")cr++;
+    const d=meanW(l)-meanW(r),c=Math.abs(d)<0.05?"T":d>0?"L":"R";if(c==="L")cl++;if(c==="R")cr++;
     return `<div class="hex ${c}"><b>${ag}</b><span>${c==="L"?"リベラル制圧":c==="R"?"保守制圧":"拮抗"}</span><em>${c==="T"?"同点":"+"+fmt(Math.abs(d))+"点"}</em></div>`}).join("");
     $("wmScore").innerHTML=`<span class="l">リベラル ${cl}領地</span> 対 <span class="r">保守 ${cr}領地</span>`;
     const tot=cl+cr;$("frontL").style.width=(tot?cl/tot*100:50)+"%";$("frontR").style.width=(tot?cr/tot*100:50)+"%";}
   $("ageBody").innerHTML=AGES.concat(rows.some(r=>r.age==="不明")?["不明"]:[]).map(ag=>{
-    const l=pts("left",ag),r=pts("right",ag),ln=l.reduce((s,x)=>s+x[1],0),rn=r.reduce((s,x)=>s+x[1],0),lm=medW(l),rm=medW(r);
+    const l=pts("left",ag),r=pts("right",ag),ln=l.reduce((s,x)=>s+x[1],0),rn=r.reduce((s,x)=>s+x[1],0),lm=meanW(l),rm=meanW(r);
     const lw=ln&&rn&&lm>rm,rw=ln&&rn&&rm>lm;
     return `<tr><td>${ag}</td><td class="${lw?"lw":""}">${ln?fmt(lm)+"点":"–"}<small>${ln}人</small></td><td class="${rw?"rw":""}">${rn?fmt(rm)+"点":"–"}<small>${rn}人</small></td></tr>`}).join("");
   const W=$("win"),big=$("winBig"),df=$("winDiff"),sp=$("split");
@@ -680,7 +678,7 @@ function drawBoard(){
   if(av.left==null&&av.right==null){txt="まだ受験者がいません";}
   else if(av.left==null||av.right==null){lead=av.left==null?"right":"left";txt=SIDE[lead]+"が暫定リード";dtxt=(lead==="left"?"保守":"リベラル")+"の受験者はまだ0人";}
   else{
-    const d=av.left-av.right,few=Math.min(cnt.left,cnt.right)<MIN_N||approx,pv=few?1:mwP(P.left,P.right),vs="（リベラル "+fmt(av.left)+"点 対 保守 "+fmt(av.right)+"点）";
+    const d=av.left-av.right,few=Math.min(cnt.left,cnt.right)<MIN_N||approx,pv=few?1:tP(P.left,P.right),vs="（リベラル "+fmt(av.left)+"点 対 保守 "+fmt(av.right)+"点）";
     if(Math.abs(d)>=0.05)lead=d>0?"left":"right";
     if(few){txt=lead?SIDE[lead]+"が暫定リード":"暫定で同点";dtxt=(lead?fmt(Math.abs(d))+"点差":"")+vs+"　※各陣営"+MIN_N+"人以上で勝敗を判定します";}
     else if(pv<0.05&&lead){txt=SIDE[lead]+"の勝ち";dtxt=fmt(Math.abs(d))+"点差"+vs+"　統計的にも意味のある差です";}
@@ -690,7 +688,7 @@ function drawBoard(){
   W.className="win"+(lead==="left"?" L":lead==="right"?" R":"");
   $("cL").classList.toggle("hide",lead!=="left");$("cR").classList.toggle("hide",lead!=="right");
   const l=av.left||0,r=av.right||0;
-  sp.innerHTML=(l+r)?`<div class="sl" style="flex-grow:${l||0.001}">リベラル ${av.left==null?"–":fmt(l)}</div><div class="sr" style="flex-grow:${r||0.001}">${av.right==null?"–":fmt(r)} 保守</div>`:`<div class="none">中央値の比較はここに表示されます</div>`;
+  sp.innerHTML=(l+r)?`<div class="sl" style="flex-grow:${l||0.001}">リベラル ${av.left==null?"–":fmt(l)}</div><div class="sr" style="flex-grow:${r||0.001}">${av.right==null?"–":fmt(r)} 保守</div>`:`<div class="none">平均点の比較はここに表示されます</div>`;
   $("rLive").textContent="現在の戦況："+txt+(dtxt?"（"+dtxt+"）":"");
   const tot=cnt.left+cnt.right;
   for(const id of ["joinHome","joinRank"]){const el=$(id);if(!el)continue;
@@ -701,11 +699,11 @@ const SITE=location.origin+location.pathname;
 function shareText(){
   if(!localMine)return "";
   const me=SIDE[localMine.side];
-  const now=(av.left==null&&av.right==null)?"":`現在の中央値は リベラル${av.left==null?"–":fmt(av.left)}点 vs 保守${av.right==null?"–":fmt(av.right)}点。`;
+  const now=(av.left==null&&av.right==null)?"":`現在の平均点は リベラル${av.left==null?"–":fmt(av.left)}点 vs 保守${av.right==null?"–":fmt(av.right)}点。`;
   return `${me}として日本史テストに挑戦し、${localMine.score}点でした！${now}本当の愛国者はどっち？ #本当の愛国者はどっち`;
 }
 function siteText(){
-  const now=(av.left==null&&av.right==null)?"":`現在の中央値は リベラル${av.left==null?"–":fmt(av.left)}点 vs 保守${av.right==null?"–":fmt(av.right)}点。`;
+  const now=(av.left==null&&av.right==null)?"":`現在の平均点は リベラル${av.left==null?"–":fmt(av.left)}点 vs 保守${av.right==null?"–":fmt(av.right)}点。`;
   const j=cnt.left+cnt.right?`現在${(cnt.left+cnt.right).toLocaleString()}人が参戦中！`:"";
   return `本当の愛国者はどっち？ リベラル（左翼）VS保守（右翼）の日本史テスト。${j}${now}あなたも参戦しよう！ #本当の愛国者はどっち`;
 }
